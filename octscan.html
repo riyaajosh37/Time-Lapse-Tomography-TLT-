@@ -1,0 +1,1050 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Aravind Eye Care System - OCT Scan Management</title>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #2563a8;
+            --dark-blue: #1a4d7d;
+            --light-blue: #e0f2fe;
+            --accent-teal: #0891b2;
+            --gray-100: #f8fafc;
+            --gray-200: #e2e8f0;
+            --gray-300: #cbd5e1;
+            --gray-600: #475569;
+            --gray-800: #1e293b;
+            --gray-900: #0f172a;
+            --white: #ffffff;
+            --shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.12);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e0f2fe 100%);
+            color: var(--gray-800);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--dark-blue) 0%, var(--primary-blue) 100%);
+            color: var(--white);
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow-md);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 3px solid var(--accent-teal);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo-section h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+
+        .logo-section p {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+        }
+
+        .header-date {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            backdrop-filter: blur(10px);
+        }
+
+        /* Container */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+
+        /* Patient List Page */
+        .page {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .page-title {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--accent-teal);
+        }
+
+        .page-title h2 {
+            font-size: 1.75rem;
+            color: var(--gray-900);
+            margin-bottom: 0.5rem;
+        }
+
+        .page-title .date {
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--gray-600);
+            font-size: 0.95rem;
+        }
+
+        /* Patient Table */
+        .patient-table-container {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-lg);
+            overflow: hidden;
+        }
+
+        .patient-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .patient-table thead {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--dark-blue) 100%);
+            color: var(--white);
+        }
+
+        .patient-table th {
+            padding: 1.25rem 1.5rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .patient-table tbody tr {
+            border-bottom: 1px solid var(--gray-200);
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .patient-table tbody tr:hover {
+            background: var(--light-blue);
+            transform: translateX(4px);
+        }
+
+        .patient-table tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .patient-table td {
+            padding: 1.25rem 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .patient-table td:first-child {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .patient-name {
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        .patient-id {
+            font-family: 'IBM Plex Mono', monospace;
+            color: var(--gray-600);
+            font-size: 0.85rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge-male {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge-female {
+            background: #fce7f3;
+            color: #be185d;
+        }
+
+        /* Scan Detail Page */
+        .back-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.75rem 1.5rem;
+            background: var(--white);
+            border: 2px solid var(--gray-300);
+            border-radius: 8px;
+            color: var(--gray-700);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-bottom: 1.5rem;
+            font-size: 0.95rem;
+        }
+
+        .back-button:hover {
+            background: var(--gray-100);
+            border-color: var(--primary-blue);
+            color: var(--primary-blue);
+            transform: translateX(-4px);
+        }
+
+        .patient-header {
+            background: var(--white);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 2rem;
+            border-top: 4px solid var(--accent-teal);
+        }
+
+        .patient-header h2 {
+            font-size: 2rem;
+            color: var(--gray-900);
+            margin-bottom: 1rem;
+        }
+
+        .patient-info {
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .info-label {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.25rem;
+        }
+
+        .info-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+        }
+
+        /* Scan Grid */
+        .scan-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .scan-card {
+            background: var(--white);
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .scan-card:hover {
+            box-shadow: var(--shadow-lg);
+            transform: translateY(-4px);
+        }
+
+        .scan-card-header {
+            background: linear-gradient(135deg, var(--primary-blue) 0%, var(--accent-teal) 100%);
+            color: var(--white);
+            padding: 1.25rem 1.5rem;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .scan-card-body {
+            padding: 1.5rem;
+        }
+
+        .scan-image-placeholder {
+            width: 100%;
+            aspect-ratio: 4/3;
+            background: linear-gradient(135deg, var(--gray-100) 0%, var(--gray-200) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1rem;
+            border: 2px solid var(--gray-300);
+            overflow: hidden;
+        }
+
+        .scan-image-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .scan-placeholder-icon {
+            font-size: 3rem;
+            color: var(--gray-400);
+        }
+
+        /* TLT Section */
+        .tlt-section {
+            background: var(--white);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-top: 1.5rem;
+            border: 2px solid var(--gray-300);
+        }
+
+        .tlt-section h3 {
+            color: var(--gray-900);
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .date-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.85rem;
+            color: var(--gray-600);
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .input-group input {
+            padding: 0.75rem;
+            border: 2px solid var(--gray-300);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-family: 'IBM Plex Mono', monospace;
+            transition: all 0.2s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(37, 99, 168, 0.1);
+        }
+
+        .video-container {
+            margin-top: 1.5rem;
+        }
+
+        .video-label {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--gray-900);
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .video-placeholder {
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: linear-gradient(135deg, var(--gray-900) 0%, var(--gray-800) 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 3px solid var(--gray-700);
+            overflow: hidden;
+            position: relative;
+        }
+
+        .video-placeholder:hover {
+            border-color: var(--accent-teal);
+            transform: scale(1.02);
+        }
+
+        .video-placeholder.active {
+            background: #000;
+        }
+
+        .video-placeholder iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .play-button {
+            font-size: 4rem;
+            color: var(--white);
+            opacity: 0.9;
+            transition: all 0.3s ease;
+        }
+
+        .video-placeholder:hover .play-button {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .video-text {
+            color: var(--white);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Processing Animation */
+        .processing-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem;
+            color: var(--white);
+        }
+
+        .processing-spinner {
+            width: 80px;
+            height: 80px;
+            border: 6px solid rgba(255, 255, 255, 0.2);
+            border-top: 6px solid var(--accent-teal);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 2rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .processing-text {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .processing-details {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            text-align: center;
+            max-width: 400px;
+            line-height: 1.6;
+        }
+
+        .processing-steps {
+            margin-top: 1.5rem;
+            text-align: left;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+
+        .step-item.active {
+            background: rgba(8, 145, 178, 0.3);
+            border-left: 4px solid var(--accent-teal);
+        }
+
+        .step-item.completed {
+            background: rgba(34, 197, 94, 0.2);
+            border-left: 4px solid #22c55e;
+        }
+
+        .step-icon {
+            font-size: 1.5rem;
+        }
+
+        .step-text {
+            font-size: 0.9rem;
+            flex: 1;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-teal), #22c55e);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+
+        /* Responsive */
+        @media (max-width: 968px) {
+            .scan-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .date-inputs {
+                grid-template-columns: 1fr;
+            }
+
+            .patient-table th,
+            .patient-table td {
+                padding: 1rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .patient-table {
+                font-size: 0.85rem;
+            }
+
+            .patient-table th,
+            .patient-table td {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <div class="logo-section">
+                <h1>Aravind Eye Care System</h1>
+                <p>OCT Scan Management Portal</p>
+            </div>
+            <div class="header-date" id="currentDate"></div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Patient List Page -->
+        <div id="patientListPage" class="page active">
+            <div class="page-title">
+                <h2>OCT Scans Today</h2>
+                <div class="date" id="scanDate"></div>
+            </div>
+
+            <div class="patient-table-container">
+                <table class="patient-table">
+                    <thead>
+                        <tr>
+                            <th>S.NO</th>
+                            <th>Patient's Name</th>
+                            <th>Patient's ID</th>
+                            <th>Age</th>
+                            <th>Gender</th>
+                        </tr>
+                    </thead>
+                    <tbody id="patientTableBody">
+                        <!-- Patients will be inserted here by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Patient Detail Page -->
+        <div id="patientDetailPage" class="page">
+            <button class="back-button" onclick="showPatientList()">
+                ← Back to Patient List
+            </button>
+
+            <div class="patient-header">
+                <h2 id="detailPatientName"></h2>
+                <div class="patient-info">
+                    <div class="info-item">
+                        <span class="info-label">Patient ID</span>
+                        <span class="info-value" id="detailPatientId"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Age</span>
+                        <span class="info-value" id="detailPatientAge"></span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Gender</span>
+                        <span class="info-value" id="detailPatientGender"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="scan-grid">
+                <!-- Normal OCT Scan -->
+                <div class="scan-card">
+                    <div class="scan-card-header">Normal OCT Scan</div>
+                    <div class="scan-card-body">
+                        <div class="scan-image-placeholder" id="octImage">
+                            <span class="scan-placeholder-icon">🔍</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TLT Section -->
+                <div class="scan-card">
+                    <div class="scan-card-header">TLT (Time-Lapse)</div>
+                    <div class="scan-card-body">
+                        <div class="tlt-section">
+                            <h3>Interpolation Processing System</h3>
+                            <div class="date-inputs">
+                                <div class="input-group">
+                                    <label for="dateFrom">From Date</label>
+                                    <input type="date" id="dateFrom" />
+                                </div>
+                                <div class="input-group">
+                                    <label for="dateTo">To Date</label>
+                                    <input type="date" id="dateTo" />
+                                </div>
+                            </div>
+
+                            <div class="video-container">
+                                <div class="video-label">TLT Video</div>
+                                <div class="video-placeholder" id="tltVideo" onclick="loadVideo()">
+                                    <div style="text-align: center;">
+                                        <div class="play-button">▶</div>
+                                        <div class="video-text">Click to Load TLT Video</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock patient data
+        const patients = [
+            { id: 1, name: "Rajesh Kumar", patientId: "AEC2026001", age: 58, gender: "Male" },
+            { id: 2, name: "Priya Sharma", patientId: "AEC2026002", age: 42, gender: "Female" },
+            { id: 3, name: "Mohammed Ali", patientId: "AEC2026003", age: 67, gender: "Male" },
+            { id: 4, name: "Lakshmi Devi", patientId: "AEC2026004", age: 51, gender: "Female" },
+            { id: 5, name: "Vijay Krishnan", patientId: "AEC2026005", age: 45, gender: "Male" },
+            { id: 6, name: "Anjali Menon", patientId: "AEC2026006", age: 39, gender: "Female" },
+            { id: 7, name: "Suresh Babu", patientId: "AEC2026007", age: 62, gender: "Male" },
+            { id: 8, name: "Meera Nair", patientId: "AEC2026008", age: 55, gender: "Female" },
+            { id: 9, name: "Arjun Pillai", patientId: "AEC2026009", age: 48, gender: "Male" },
+            { id: 10, name: "Kavitha Reddy", patientId: "AEC2026010", age: 53, gender: "Female" }
+        ];
+
+        /* ================================================================================
+           GOOGLE DRIVE SETUP INSTRUCTIONS
+           ================================================================================
+           
+           IMPORTANT: Images and videos have different sharing requirements!
+           
+           1. UPLOAD YOUR FILES TO GOOGLE DRIVE
+              - Upload your OCT scan images (JPG, PNG, etc.)
+              - Upload your TLT videos (MP4, etc.)
+           
+           2. MAKE FILES PUBLIC (CRITICAL STEP!)
+              - Right-click on the file in Google Drive
+              - Click "Share" or "Get link"
+              - Change from "Restricted" to "Anyone with the link"
+              - Make sure it says "Viewer" access
+              - Click "Copy link"
+              
+              IMPORTANT FOR IMAGES: If images still don't load, try these steps:
+              a) Right-click the image → Open with → Google Photos
+              b) OR: Move image to a publicly shared folder
+              c) OR: Use "Open in new window" and check if image loads there
+           
+           3. EXTRACT THE FILE ID FROM THE LINK
+              Your Google Drive link looks like:
+              https://drive.google.com/file/d/1a2B3c4D5e6F7g8H9i0J/view?usp=sharing
+                                              ^^^^^^^^^^^^^^^^^^^^
+                                              This is your FILE_ID
+           
+           4. FORMAT THE LINKS CORRECTLY
+              
+              FOR IMAGES (Try these formats in order):
+              Format 1: https://drive.google.com/uc?export=view&id=FILE_ID
+              Format 2: https://drive.google.com/thumbnail?id=FILE_ID&sz=w1000
+              Format 3: https://lh3.googleusercontent.com/d/FILE_ID=s1000
+              
+              Example: https://drive.google.com/uc?export=view&id=1a2B3c4D5e6F7g8H9i0J
+              
+              FOR VIDEOS:
+              Format: https://drive.google.com/file/d/FILE_ID/preview
+              Example: https://drive.google.com/file/d/1a2B3c4D5e6F7g8H9i0J/preview
+           
+           5. REPLACE THE LINKS BELOW WITH YOUR FORMATTED LINKS
+           
+           NOTE: The code will automatically try multiple formats for images if one fails!
+           
+           ================================================================================ */
+
+        // Drive links for images and videos
+        // For images: Use format https://drive.google.com/uc?export=view&id=FILE_ID
+        // For videos: Use format https://drive.google.com/file/d/FILE_ID/preview
+        // Make sure your files are set to "Anyone with the link can view"
+        
+        const driveLinks = {
+            // OCT Image - Your image File ID
+            octImage: "https://drive.google.com/uc?export=view&id=1JBcQmtkph_NBvdVigC5IkYnoh83ESE9X",
+            
+            // TLT Video - Your video File ID (updated)
+            tltVideo: "https://drive.google.com/file/d/15uMHJ8bSPg3ggXgGAg2ZumymOiiLrj0P/preview"
+        };
+
+        // OPTIONAL: Use different images/videos for each patient
+        // If you want specific media for certain patients, add them here:
+        // Example:
+        // const patientMedia = {
+        //     "AEC2026001": {
+        //         octImage: "https://drive.google.com/uc?export=view&id=DIFFERENT_IMAGE_ID",
+        //         tltVideo: "https://drive.google.com/file/d/DIFFERENT_VIDEO_ID/preview"
+        //     }
+        // };
+        const patientMedia = {};
+
+        let selectedPatient = null;
+        let videoLoaded = false;
+
+        // Initialize
+        function init() {
+            updateDates();
+            loadPatients();
+        }
+
+        // Update dates
+        function updateDates() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric' };
+            const dateStr = now.toLocaleDateString('en-US', options);
+            
+            document.getElementById('currentDate').textContent = dateStr;
+            document.getElementById('scanDate').textContent = dateStr;
+        }
+
+        // Load patients into table
+        function loadPatients() {
+            const tbody = document.getElementById('patientTableBody');
+            tbody.innerHTML = '';
+
+            patients.forEach((patient, index) => {
+                const row = document.createElement('tr');
+                row.onclick = () => showPatientDetail(patient);
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td>
+                        <div class="patient-name">${patient.name}</div>
+                        <div class="patient-id">${patient.patientId}</div>
+                    </td>
+                    <td><span style="font-family: 'IBM Plex Mono', monospace;">${patient.patientId}</span></td>
+                    <td>${patient.age} years</td>
+                    <td><span class="badge badge-${patient.gender.toLowerCase()}">${patient.gender}</span></td>
+                `;
+                
+                tbody.appendChild(row);
+            });
+        }
+
+        // Show patient detail page
+        function showPatientDetail(patient) {
+            selectedPatient = patient;
+            videoLoaded = false;
+
+            // Update patient information
+            document.getElementById('detailPatientName').textContent = patient.name;
+            document.getElementById('detailPatientId').textContent = patient.patientId;
+            document.getElementById('detailPatientAge').textContent = `${patient.age} years`;
+            document.getElementById('detailPatientGender').textContent = patient.gender;
+
+            // Get media for this patient (use patient-specific if available, otherwise use default)
+            const currentMedia = patientMedia[patient.patientId] || driveLinks;
+
+            // Load OCT image from drive with multiple fallback methods
+            const octImageContainer = document.getElementById('octImage');
+            
+            // Extract file ID from the link if it's in the standard format
+            let imageUrl = currentMedia.octImage;
+            let fileId = extractFileId(imageUrl);
+            
+            // Try multiple Google Drive image URL formats
+            const imageFormats = [
+                imageUrl, // Original format
+                `https://drive.google.com/uc?export=view&id=${fileId}`,
+                `https://drive.google.com/thumbnail?id=${fileId}&sz=w1000`,
+                `https://drive.google.com/uc?export=download&id=${fileId}`,
+                `https://lh3.googleusercontent.com/d/${fileId}=s1000`
+            ];
+            
+            let currentFormatIndex = 0;
+            
+            function tryNextFormat() {
+                if (currentFormatIndex < imageFormats.length) {
+                    const format = imageFormats[currentFormatIndex];
+                    octImageContainer.innerHTML = `
+                        <img 
+                            src="${format}" 
+                            alt="OCT Scan for ${patient.name}" 
+                            style="width: 100%; height: 100%; object-fit: contain;"
+                            onload="console.log('Image loaded successfully with format ${currentFormatIndex + 1}');"
+                            onerror="window.tryNextImageFormat();"
+                        />
+                    `;
+                    currentFormatIndex++;
+                } else {
+                    // All formats failed, show error message with instructions
+                    octImageContainer.innerHTML = `
+                        <div style='text-align: center; padding: 2rem;'>
+                            <span class='scan-placeholder-icon'>🔍</span>
+                            <div style='color: #64748b; margin-top: 1rem; font-size: 0.95rem; line-height: 1.6;'>
+                                <strong>OCT Image cannot be loaded</strong><br><br>
+                                <div style='text-align: left; max-width: 400px; margin: 1rem auto; background: #f1f5f9; padding: 1rem; border-radius: 6px; font-size: 0.85rem;'>
+                                    <strong>Troubleshooting Steps:</strong><br>
+                                    1. Open your image in Google Drive<br>
+                                    2. Right-click → Share<br>
+                                    3. Set to "Anyone with the link can VIEW"<br>
+                                    4. Click "Copy link"<br>
+                                    5. Extract the FILE_ID from the link<br>
+                                    6. Use format: https://drive.google.com/uc?export=view&id=FILE_ID<br><br>
+                                    <strong>File ID:</strong> ${fileId || 'Not found'}
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+            
+            // Make tryNextFormat available globally for the onerror handler
+            window.tryNextImageFormat = tryNextFormat;
+            
+            // Start trying formats
+            tryNextFormat();
+
+            // Store current video link for this patient
+            window.currentVideoLink = currentMedia.tltVideo;
+
+            // Reset video placeholder
+            const videoContainer = document.getElementById('tltVideo');
+            videoContainer.classList.remove('active');
+            videoContainer.innerHTML = `
+                <div style="text-align: center;">
+                    <div class="play-button">▶</div>
+                    <div class="video-text">Click to Load TLT Video</div>
+                </div>
+            `;
+            videoContainer.onclick = loadVideo;
+
+            // Reset date inputs
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+
+            // Show detail page
+            document.getElementById('patientListPage').classList.remove('active');
+            document.getElementById('patientDetailPage').classList.add('active');
+        }
+
+        // Extract file ID from various Google Drive URL formats
+        function extractFileId(url) {
+            if (!url) return '';
+            
+            // Match patterns like /d/FILE_ID/ or id=FILE_ID or /file/d/FILE_ID
+            const patterns = [
+                /\/d\/([a-zA-Z0-9_-]+)/,
+                /id=([a-zA-Z0-9_-]+)/,
+                /\/file\/d\/([a-zA-Z0-9_-]+)/
+            ];
+            
+            for (let pattern of patterns) {
+                const match = url.match(pattern);
+                if (match && match[1]) {
+                    return match[1];
+                }
+            }
+            
+            return '';
+        }
+
+        // Show patient list
+        function showPatientList() {
+            document.getElementById('patientDetailPage').classList.remove('active');
+            document.getElementById('patientListPage').classList.add('active');
+            selectedPatient = null;
+            videoLoaded = false;
+        }
+
+        // Load video with interpolation processing
+        function loadVideo() {
+            if (videoLoaded) return;
+
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            if (!dateFrom || !dateTo) {
+                alert('Please select both From Date and To Date before loading the video.');
+                return;
+            }
+
+            const videoContainer = document.getElementById('tltVideo');
+            videoContainer.onclick = null;
+
+            // Use the current patient's video link
+            const videoLink = window.currentVideoLink || driveLinks.tltVideo;
+
+            // Show processing animation
+            videoContainer.innerHTML = `
+                <div class="processing-container">
+                    <div class="processing-spinner"></div>
+                    <div class="processing-text">Processing Interpolation</div>
+                    <div class="processing-details">
+                        Analyzing OCT scans from ${formatDate(dateFrom)} to ${formatDate(dateTo)}
+                    </div>
+                    <div class="processing-steps">
+                        <div class="step-item" id="step1">
+                            <div class="step-icon">📊</div>
+                            <div class="step-text">Loading scan data...</div>
+                        </div>
+                        <div class="step-item" id="step2">
+                            <div class="step-icon">🔍</div>
+                            <div class="step-text">Analyzing temporal changes...</div>
+                        </div>
+                        <div class="step-item" id="step3">
+                            <div class="step-icon">⚙️</div>
+                            <div class="step-text">Interpolating frames...</div>
+                        </div>
+                        <div class="step-item" id="step4">
+                            <div class="step-icon">🎬</div>
+                            <div class="step-text">Generating time-lapse video...</div>
+                        </div>
+                        <div class="step-item" id="step5">
+                            <div class="step-icon">✅</div>
+                            <div class="step-text">Finalizing output...</div>
+                        </div>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                </div>
+            `;
+
+            // Simulate processing steps
+            const steps = ['step1', 'step2', 'step3', 'step4', 'step5'];
+            let currentStep = 0;
+            const progressFill = document.getElementById('progressFill');
+
+            const processInterval = setInterval(() => {
+                if (currentStep > 0) {
+                    document.getElementById(steps[currentStep - 1]).classList.remove('active');
+                    document.getElementById(steps[currentStep - 1]).classList.add('completed');
+                }
+
+                if (currentStep < steps.length) {
+                    document.getElementById(steps[currentStep]).classList.add('active');
+                    progressFill.style.width = ((currentStep + 1) / steps.length * 100) + '%';
+                    currentStep++;
+                } else {
+                    clearInterval(processInterval);
+                    
+                    // Show completion message briefly
+                    setTimeout(() => {
+                        videoContainer.classList.add('active');
+                        videoContainer.innerHTML = `
+                            <iframe 
+                                src="${videoLink}" 
+                                allow="autoplay; fullscreen" 
+                                style="width: 100%; height: 100%; border: none;"
+                                onerror="this.parentElement.innerHTML='<div style=\\'text-align: center; padding: 2rem; color: white;\\'><div style=\\'font-size: 2rem;\\'>⚠️</div><div style=\\'margin-top: 1rem;\\'>Video not available<br><small>Check your Google Drive link</small></div></div>';"
+                            ></iframe>
+                        `;
+                        videoLoaded = true;
+                    }, 800);
+                }
+            }, 1200); // Each step takes 1.2 seconds
+        }
+
+        // Format date for display
+        function formatDate(dateStr) {
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+        }
+
+        // Initialize on page load
+        window.onload = init;
+    </script>
+</body>
+</html>
